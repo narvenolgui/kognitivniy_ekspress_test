@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Когнитивный стресс-тест</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #1a1a2e;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        .card {
+            background: #16213e;
+            border-radius: 30px;
+            padding: 35px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            color: #e0e0e0;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        .task {
+            font-size: 3rem;
+            margin: 25px 0;
+            font-weight: 300;
+        }
+        .timer {
+            font-size: 2rem;
+            color: #ff9800;
+            margin: 10px 0;
+        }
+        input[type=number] {
+            background: #0f3460;
+            border: 2px solid #3a5a90;
+            color: white;
+            font-size: 2rem;
+            width: 150px;
+            padding: 12px;
+            border-radius: 20px;
+            text-align: center;
+        }
+        button {
+            background: #e94560;
+            border: none;
+            color: white;
+            padding: 14px 35px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin: 10px;
+            transition: 0.2s;
+        }
+        button:hover { background: #ff6b81; }
+        .score { margin-top: 15px; color: #aaa; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>КОГНИТИВНЫЙ СТРЕСС-ТЕСТ</h2>
+    <div class="task" id="task">—</div>
+    <div class="timer" id="timerDisplay">0.0 сек</div>
+    <input type="number" id="answerInput" placeholder="Ответ" autofocus>
+    <br>
+    <button onclick="checkAnswer()">✓ Ответить</button>
+    <button onclick="newTask()">▶ Новая задача</button>
+    <div class="score" id="score">Правильно: 0 | Ошибок: 0</div>
+</div>
+
+<script>
+    let startTime;
+    let correct = 0;
+    let errors = 0;
+    let currentAnswer;
+
+    function generateTask() {
+        const a = Math.floor(Math.random() * 40) + 10;
+        const b = Math.floor(Math.random() * 30) + 5;
+        const ops = ['+', '-', '×'];
+        const op = ops[Math.floor(Math.random() * ops.length)];
+        let answer;
+        let display;
+        if (op === '+') { answer = a + b; display = `${a} + ${b}`; }
+        else if (op === '-') { answer = a - b; display = `${a} - ${b}`; }
+        else { answer = a * b; display = `${a} × ${b}`; }
+        return { display, answer };
+    }
+
+    function newTask() {
+        const t = generateTask();
+        document.getElementById('task').textContent = t.display + ' = ?';
+        currentAnswer = t.answer;
+        document.getElementById('answerInput').value = '';
+        document.getElementById('answerInput').focus();
+        document.getElementById('timerDisplay').textContent = '0.0 сек';
+        startTime = Date.now();
+    }
+
+    function checkAnswer() {
+        const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+        document.getElementById('timerDisplay').textContent = elapsed + ' сек';
+        const userAnswer = parseInt(document.getElementById('answerInput').value);
+        if (userAnswer === currentAnswer) {
+            correct++;
+        } else {
+            errors++;
+        }
+        document.getElementById('score').textContent = `Правильно: ${correct} | Ошибок: ${errors}`;
+        newTask();
+    }
+
+    document.getElementById('answerInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') checkAnswer();
+    });
+
+    newTask();
+</script>
+</body>
+</html>
